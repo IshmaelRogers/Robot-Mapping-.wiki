@@ -34,69 +34,22 @@ Display Map will display the map after processing all the measurements and poses
 
 NOTE: A cell will usually fall under the perceptual field of measurements if the distance between the cell centroid and the robot pose is smaller or equal to the maximum measurement <a href="https://www.codecogs.com/eqnedit.php?latex=z_{max}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?z_{max}" title="z_{max}" /></a>
 
-## The Main function 
+Please see repo for Coding the Occupancy Grid Algorithm!
 
-#include <iostream>
-#include <math.h>
-#include <vector>
-using namespace std;
+### Inverse Sensor Model
 
-// Sensor characteristic: Min and Max ranges of the beams
-double Zmax = 5000, Zmin = 170;
-// Defining free cells(lfree), occupied cells(locc), unknown cells(l0) log odds values
-double l0 = 0, locc = 0.4, lfree = -0.4;
-// Grid dimensions
-double gridWidth = 100, gridHeight = 100;
-// Map dimensions
-double mapWidth = 30000, mapHeight = 15000;
-// Robot size with respect to the map 
-double robotXOffset = mapWidth / 5, robotYOffset = mapHeight / 3;
-// Defining an l vector to store the log odds values of each cell
-vector< vector<double> > l(mapWidth/gridWidth, vector<double>(mapHeight/gridHeight));
+In the Occupancy Grid Mapping Algorithm, the inverse sensor model is the probability of the map given the measurments and the poses in the log odds representation. The log odds representation is use to avoid any numerical instabilities near 0 or
 
-double inverseSensorModel(double x, double y, double theta, double xi, double yi, double sensorData[])
-{
-    // You will be coding this section in the upcoming concept! 
-    return 0.4;
-}
+If we recover the probability of the map given the data from the log odds representation. It becomes obvious how the probability of the map is bounded by 0 & 1.
 
-void occupancyGridMapping(double Robotx, double Roboty, double Robottheta, double sensorData[])
-{
-    //******************Code the Occupancy Grid Mapping Algorithm**********************//
-    for (int x = 0; x < mapWidth / gridWidth; x++) {
-        for (int y = 0; y < mapHeight / gridHeight; y++) {
-            double xi = x * gridWidth + gridWidth / 2 - robotXOffset;
-            double yi = -(y * gridHeight + gridHeight / 2) + robotYOffset;
-            if (sqrt(pow(xi - Robotx, 2) + pow(yi - Roboty, 2)) <= Zmax) {
-                l[x][y] = l[x][y] + inverseSensorModel(Robotx, Roboty, Robottheta, xi, yi, sensorData) - l0;
-            }
-        }
-    }
-}
-int main()
-{
-    double timeStamp;
-    double measurementData[8];
-    double robotX, robotY, robotTheta;
+A mobile robot equipped with range sensors, can instaneous detect obstacles and return measurements in a conical field of view. At the border of this cone, the robot can only sense a portion of the cells and thuus the proabilities are weak. Due to weak probabilities it is hard and complex to compute the state of the cells at the border of the cone. To simplify this problem and estimate the state of the cells within at the border and outside of the meassurment cone, an inverse sensor model algorithm is needed. With this algorithm, we can estimate and see if the state of the cell is free, occupied or unknown. The algorithm takes each cell, the poses and measurments as parameters. First the range for the center of mass of the cell is computed. x_i and y_i is the center of mass of the cell m_i. R is the rangefor the center of mass computed with respect to the center of mass and robot position. Next, the beam index K is computed with repect to the center of mass of cell and the robot pose.
 
-    FILE* posesFile = fopen("poses.txt", "r");
-    FILE* measurementFile = fopen("measurement.txt", "r");
+Two parameters are introduced:
 
-    // Scanning the files and retrieving measurement and poses at each timestamp
-    while (fscanf(posesFile, "%lf %lf %lf %lf", &timeStamp, &robotX, &robotY, &robotTheta) != EOF) {
-        fscanf(measurementFile, "%lf", &timeStamp);
-        for (int i = 0; i < 8; i++) {
-            fscanf(measurementFile, "%lf", &measurementData[i]);
-        }
-        occupancyGridMapping(robotX, robotY, (robotTheta / 10) * (M_PI / 180), measurementData);
-    }
-    
-    // Displaying the map
-    for (int x = 0; x < mapWidth / gridWidth; x++) {
-        for (int y = 0; y < mapHeight / gridHeight; y++) {
-            cout << l[x][y] << " ";
-        }
-    }
-    
-    return 0;
-}
+Beta - the opening angle of the meme
+alpha - the width of the region.
+If a cell lies outside the measurement range of the sensore beam or more than alpha over 2 behind its detected range, then the state of this cell is considered unknown and its initial or prior state lo in it's log-odd form is returned.
+
+The cell is considered occupied if it ranges between negative and positive alpha/2 of the detected range.
+
+Finally, the cell is considered free if the range of the cell is shorter than the measured range by more than alpha/2
