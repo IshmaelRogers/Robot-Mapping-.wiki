@@ -63,3 +63,28 @@ If a cell lies outside the measurement range of the sensor beam or more than <a 
 The cell is considered occupied if it ranges between negative and positive <a href="https://www.codecogs.com/eqnedit.php?latex=\frac{\alpha}{2}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\frac{\alpha}{2}" title="\frac{\alpha}{2}" /></a> of the detected range.
 
 Finally, the cell is considered free if the range of the cell is shorter than the measured range by more than <a href="https://www.codecogs.com/eqnedit.php?latex=\frac{\alpha}{2}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\frac{\alpha}{2}" title="\frac{\alpha}{2}" /></a>
+
+
+* <a href="https://www.codecogs.com/eqnedit.php?latex=m_i" target="_blank"><img src="https://latex.codecogs.com/gif.latex?m_i" title="m_i" /></a> : map at instant i or current cell that is being processed 
+
+* <a href="https://www.codecogs.com/eqnedit.php?latex=x_i" target="_blank"><img src="https://latex.codecogs.com/gif.latex?x_i" title="x_i" /></a> , <a href="https://www.codecogs.com/eqnedit.php?latex=y_i" target="_blank"><img src="https://latex.codecogs.com/gif.latex?y_i" title="y_i" /></a> center of mass of the current cell <a href="https://www.codecogs.com/eqnedit.php?latex=m_i" target="_blank"><img src="https://latex.codecogs.com/gif.latex?m_i" title="m_i" /></a>
+
+* r: range of the center of mass computed with respect to robot pose and center of mass 
+
+* k: The sonar rangefinder cone that best aligns with the cell being considered, computed with respect to the robot pose <a href="https://www.codecogs.com/eqnedit.php?latex=(x,y,\theta)" target="_blank"><img src="https://latex.codecogs.com/gif.latex?(x,y,\theta)" title="(x,y,\theta)" /></a> , center of mass <a href="https://www.codecogs.com/eqnedit.php?latex=(x_i,y_i)" target="_blank"><img src="https://latex.codecogs.com/gif.latex?(x_i,y_i)" title="(x_i,y_i)" /></a> and sensor angle. 
+
+* <a href="https://www.codecogs.com/eqnedit.php?latex=\beta" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\beta" title="\beta" /></a>: The opening angle of the conical region formed out of the measurement beams. 
+
+* <a href="https://www.codecogs.com/eqnedit.php?latex=\alpha" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\alpha" title="\alpha" /></a>: the of obstacles which is almost equal to the size of the cell.
+
+[image 6][Algorithm for inverse sensor models]
+
+Code that includes the `inverseSensorModel()` function is provided in this repo as `inverseSensorModel.cpp` 
+
+In general it consists of two separate tasks:
+
+1. Compute r 
+2. Compute <a href="https://www.codecogs.com/eqnedit.php?latex=\phi" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\phi" title="\phi" /></a>
+
+
+Evaluate the three different cases of the algorithm
