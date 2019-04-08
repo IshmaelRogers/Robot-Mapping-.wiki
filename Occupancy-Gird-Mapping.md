@@ -35,8 +35,8 @@ Display Map will display the map after processing all the measurements and poses
 NOTE: A cell will usually fall under the perceptual field of measurements if the distance between the cell centroid and the robot pose is smaller or equal to the maximum measurement <a href="https://www.codecogs.com/eqnedit.php?latex=z_{max}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?z_{max}" title="z_{max}" /></a>
 
 ## The Main function 
-
-`#include <iostream>
+``
+ #include <iostream>
 #include <math.h>
 #include <vector>
 using namespace std;
@@ -99,4 +99,5 @@ int main()
     }
     
     return 0;
-}`
+}
+``
