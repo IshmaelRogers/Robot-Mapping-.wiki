@@ -18,13 +18,17 @@ Imagine we have a robot equipped with 8 sonar rangefinder sensors circulating in
 ``poses.txt`` contains the exact robot poses at each timestamp recorded over a period of 413 seconds. (timestamp, x, y, theta)
 
 ### Global Functions
+
 inverseSensorModel():
+
 occupancyGridMapping():
 
 ### Main Function
-File Scan: scans both the measurement and poses files to retrieve the values. At each time stamp, the values are passed to the occupancy grid mapping function.
+###TODO: Convert the following into individual functions. 
 
-Display Map will display the map after processing all the measurements and poses.
+filescan(): scans both the measurement and poses files to retrieve the values. At each time stamp, the values are passed to the occupancy grid mapping function.
+
+displaymap() will display the map after processing all the measurements and poses.
 
 ### Steps to code the occupancyGridMapping() function:
 
@@ -38,18 +42,24 @@ Please see repo for Coding the Occupancy Grid Algorithm!
 
 ### Inverse Sensor Model
 
-In the Occupancy Grid Mapping Algorithm, the inverse sensor model is the probability of the map given the measurments and the poses in the log odds representation. The log odds representation is use to avoid any numerical instabilities near 0 or
+In the Occupancy Grid Mapping Algorithm, the inverse sensor model is the probability of the map given the measurements and the poses in the log odds representation. The log odds representation is use to avoid any numerical instabilities near 0 or 1.
 
 If we recover the probability of the map given the data from the log odds representation. It becomes obvious how the probability of the map is bounded by 0 & 1.
 
-A mobile robot equipped with range sensors, can instaneous detect obstacles and return measurements in a conical field of view. At the border of this cone, the robot can only sense a portion of the cells and thuus the proabilities are weak. Due to weak probabilities it is hard and complex to compute the state of the cells at the border of the cone. To simplify this problem and estimate the state of the cells within at the border and outside of the meassurment cone, an inverse sensor model algorithm is needed. With this algorithm, we can estimate and see if the state of the cell is free, occupied or unknown. The algorithm takes each cell, the poses and measurments as parameters. First the range for the center of mass of the cell is computed. x_i and y_i is the center of mass of the cell m_i. R is the rangefor the center of mass computed with respect to the center of mass and robot position. Next, the beam index K is computed with repect to the center of mass of cell and the robot pose.
+A mobile robot equipped with range sensors, can instantaneous detect obstacles and return measurements in a conical field of view. At the border of this cone, the robot can only sense a portion of the cells and thus the probabilities are weak.
+
+ Due to weak probabilities it is hard and complex to compute the state of the cells at the border of the cone. To simplify this problem and estimate the state of the cells within, at the border and outside of the measurement cone, an inverse sensor model algorithm is needed. With this algorithm, we can estimate and see if the state of the cell is free, occupied or unknown. The algorithm takes each cell, the poses and measurements as parameters. First the range for the center of mass of the cell is computed. <a href="https://www.codecogs.com/eqnedit.php?latex=x_i" target="_blank"><img src="https://latex.codecogs.com/gif.latex?x_i" title="x_i" /></a> and <a href="https://www.codecogs.com/eqnedit.php?latex=y_i" target="_blank"><img src="https://latex.codecogs.com/gif.latex?y_i" title="y_i" /></a> is the center of mass of the cell<a href="https://www.codecogs.com/eqnedit.php?latex=m_i" target="_blank"><img src="https://latex.codecogs.com/gif.latex?m_i" title="m_i" /></a>. 
+
+**R** is the range for the center of mass computed with respect to the center of mass and robot position. Next, the beam index K is computed with respect to the center of mass of cell and the robot pose.
 
 Two parameters are introduced:
 
-Beta - the opening angle of the meme
-alpha - the width of the region.
-If a cell lies outside the measurement range of the sensore beam or more than alpha over 2 behind its detected range, then the state of this cell is considered unknown and its initial or prior state lo in it's log-odd form is returned.
+<a href="https://www.codecogs.com/eqnedit.php?latex=\beta" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\beta" title="\beta" /></a>- the opening angle of the beam.
 
-The cell is considered occupied if it ranges between negative and positive alpha/2 of the detected range.
+<a href="https://www.codecogs.com/eqnedit.php?latex=\alpha" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\alpha" title="\alpha" /></a> - the width of the region.
 
-Finally, the cell is considered free if the range of the cell is shorter than the measured range by more than alpha/2
+If a cell lies outside the measurement range of the sensor beam or more than <a href="https://www.codecogs.com/eqnedit.php?latex=\frac{\alpha}{2}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\frac{\alpha}{2}" title="\frac{\alpha}{2}" /></a> behind its detected range, then the state of this cell is considered unknown and its initial or prior state <a href="https://www.codecogs.com/eqnedit.php?latex=l_0" target="_blank"><img src="https://latex.codecogs.com/gif.latex?l_0" title="l_0" /></a> in it's log-odd form is returned.
+
+The cell is considered occupied if it ranges between negative and positive <a href="https://www.codecogs.com/eqnedit.php?latex=\frac{\alpha}{2}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\frac{\alpha}{2}" title="\frac{\alpha}{2}" /></a> of the detected range.
+
+Finally, the cell is considered free if the range of the cell is shorter than the measured range by more than <a href="https://www.codecogs.com/eqnedit.php?latex=\frac{\alpha}{2}" target="_blank"><img src="https://latex.codecogs.com/gif.latex?\frac{\alpha}{2}" title="\frac{\alpha}{2}" /></a>
